@@ -1,0 +1,534 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// ===== 数据区：想改内容只动这里 =====
+
+// 社交链接（href 换成你的真实地址）
+const socials = [
+  { name: 'GitHub', href: 'https://github.com/Sakurayuki-A' },
+  { name: 'Email', href: 'mailto:you@example.com' },
+];
+
+// 创造墙：构建时拉取 GitHub 公开仓库（按最近更新，取 6 个）；新仓库需重新部署才出现
+let repos: any[] = [];
+try {
+  const res = await fetch(
+    'https://api.github.com/users/Sakurayuki-A/repos?sort=updated&direction=desc&per_page=6',
+    { headers: { 'User-Agent': 'sakuyuki-blog' } },
+  );
+  if (res.ok) repos = await res.json();
+} catch {
+  // 构建时网络失败则留空，页面右下角会弹通知提示
+}
+
+// 简介按字数截断：超过 max 个字只显示前 max 个 + …
+const clampText = (text: string | null, max = 40) => {
+  if (!text || text.length <= max) return text ?? 'No description yet.';
+  return text.slice(0, max) + '…';
+};
+
+// 所属组织：GitHub 上没有公开 org，手动维护
+const org = { name: 'Moemir AI Team', href: 'https://github.com/' };
+
+// 语言圆点配色（GitHub Linguist 风格），未收录的语言用灰色
+const langColors: Record<string, string> = {
+  CSS: '#563d7c',
+  JavaScript: '#f1e05a',
+  TypeScript: '#3178c6',
+  HTML: '#e34c26',
+  Python: '#3572a5',
+  Java: '#b07219',
+  Go: '#00add8',
+  Rust: '#dea584',
+  C: '#555555',
+  'C++': '#f34b7d',
+  'C#': '#178600',
+  Shell: '#89e051',
+  Lua: '#000080',
+  Vue: '#41b883',
+  Kotlin: '#a97bff',
+  Swift: '#f05138',
+  Dart: '#00b4ab',
+  PHP: '#4f5d95',
+  Ruby: '#701516',
+};
+---
+
+<BaseLayout title="Sakuyuki" splash>
+  <div class="page">
+    <div class="layout">
+      <!-- ===== 左：主内容区 ===== -->
+      <main>
+        <!-- ===== Creations 创造墙 ===== -->
+        <section id="projects">
+          <div class="frame reveal">
+            <p class="motto reveal">This is not a resume blog.<br />I just love creating things.</p>
+            <div class="creations">
+              {
+                repos.length === 0 && (
+                  <p class="fallback">
+                    This area is meant to show my GitHub repositories, but due to
+                    various external factors, the fetch did not succeed.
+                  </p>
+                )
+              }
+              {repos.map((r, i) => (
+                <a
+                  class="creation reveal"
+                  style={`--d: ${(0.15 + i * 0.1).toFixed(2)}s`}
+                  href={r.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <h3>{r.name}</h3>
+                  <p>{clampText(r.description)}</p>
+                  {r.language && (
+                    <span
+                      class="lang"
+                      style={`--dot: ${langColors[r.language] ?? 'var(--text-disabled)'}`}
+                    >
+                      {r.language}
+                    </span>
+                  )}
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ===== 右：头像 + 名字 + 社交侧栏 ===== -->
+      <aside class="sidebar">
+        <div class="profile reveal">
+          <a class="avatar-link" href="/about" aria-label="About Sakuyuki">
+            <div class="avatar">
+              <span class="avatar-img"></span>
+              <span class="click-ico" aria-hidden="true">
+                <img
+                  src="https://api.iconify.design/mdi/cursor-default-click.svg?color=%23ffffff"
+                  alt=""
+                  loading="lazy"
+                />
+              </span>
+            </div>
+          </a>
+        </div>
+        <div class="bio reveal" style="--d: 0.1s">
+          <h1>Sakuyuki</h1>
+          <div class="intro-row">
+            <p style="font-size:12px;">Nice to meet you<br />I am Sakuyuki</p>
+            <p class="hint" style="font-size:12px;">The pfp と name can be confusing, but I am actually a man.</p>
+          </div>
+        </div>
+        <ul class="socials reveal" style="--d: 0.25s">
+          {
+            socials.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <!-- 爱好 & 主要做的事 & 组织：内容在这里改 -->
+        <div class="about">
+          <p class="reveal" style="--d: 0.35s">Hobbies: Vibe coding, UI Engineering, ACG, Anime, Game</p>
+          <p class="reveal" style="--d: 0.45s">Mainly into UI, Software Engineering &amp; the Web.</p>
+          <p class="reveal" style="--d: 0.55s">
+            Org: <a href={org.href} target="_blank" rel="noopener noreferrer">{org.name}</a>
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===== 页脚：永远在页面底部 ===== -->
+    <footer>
+      <p>© 2026 Sakuyuki</p>
+    </footer>
+  </div>
+
+  <!-- 仓库拉取结果通知 -->
+  {
+    repos.length === 0 ? (
+      <div class="toast" role="status">
+        <p>Failed to load GitHub repositories — will retry on next deploy.</p>
+      </div>
+    ) : (
+      <div class="toast success" role="status">
+        <p>GitHub repositories loaded successfully.</p>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* ===== 基础样式：全部可覆盖重画 ===== */
+  /* 页面容器：至少占满视口高，footer 沉底 */
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 两栏：左主内容 + 右侧栏 */
+  .layout {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24rem 1.5rem 4rem; /* 顶部加大留白：进场首屏聚焦左侧创造墙与右侧身份区 */
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 4rem;
+    align-items: start;
+    flex: 1; /* 撑开剩余空间，把 footer 推到底部 */
+  }
+
+  main {
+    display: grid;
+    gap: 5rem;
+  }
+
+  section h2,
+  footer h2 {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+
+  /* 右侧栏：普通文档流，随页面自然滚动 */
+  .sidebar {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    text-align: center;
+    will-change: transform;
+  }
+  .profile {
+    width: 100%;
+  }
+  .avatar-link {
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+    text-decoration: none;
+  }
+  .avatar {
+    position: relative; /* 作为点击图标的定位基准 */
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+    border-radius: 12px;
+    overflow: hidden; /* 让圆角裁剪到内部头像图 */
+    cursor: pointer;
+  }
+  /* 左下角 click 图标 */
+  .click-ico {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    transition: transform 0.2s ease;
+  }
+  .click-ico img {
+    width: 24px;
+    height: 24px;
+  }
+  .avatar:hover .click-ico {
+    transform: scale(1.1);
+  }
+  .avatar-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--surface-container-high);
+    background-image: url('/images/sakuyukipfp.png');
+    background-size: cover;
+    background-position: center;
+  }
+  .bio h1 {
+    font-size: 1.5rem;
+    font-weight: 500; /* 名字调细：h1 默认粗体改中等 */
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+  }
+  .bio p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .bio p.hint {
+    font-size: 0.8rem;
+    color: var(--text-disabled); /* 灰色弱化提示 */
+  }
+  /* 三句话左右排列，放不下时才换行 */
+  .intro-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    row-gap: 0.15rem;
+  }
+  .intro-row p {
+    margin: 0;
+  }
+
+  /* 社交链接下方的爱好/简介 */
+  .about {
+    width: 100%; /* 撑开侧栏宽度，竖线贴左右缘 */
+    display: grid;
+    gap: 0.4rem;
+  }
+  .about p {
+    margin: 0;
+    padding-left: 0.65rem;
+    border-left: 3px solid var(--secondary); /* 左侧竖线点缀 */
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .about a {
+    color: var(--tertiary);
+    text-decoration: none;
+  }
+  .about a:hover {
+    text-decoration: underline;
+  }
+
+  /* 社交链接（横排） */
+  .socials {
+    list-style: none;
+    display: flex;
+    gap: 1.25rem;
+  }
+  .socials a {
+    color: var(--secondary);
+  }
+  .socials a:hover {
+    color: var(--tertiary);
+  }
+
+  /* Creations 创造墙：宣言 + 竖线列表 */
+  #projects .frame {
+    --enter-x: 0px; /* 大框只淡入不位移，位移留给内部条目 */
+    display: flex; /* 纵向布局，让兜底文字沉底 */
+    flex-direction: column;
+    min-height: 32rem;
+    border: 1px solid var(--surface-container-high);
+    background: var(--surface-container-low);
+    padding: 1.5rem;
+  }
+  .motto {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+  }
+  /* 创造墙列表：与侧栏爱好一致的竖线风格 */
+  .creations {
+    flex: 1; /* 撑满剩余高度，把兜底文字推到容器底部 */
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .creation {
+    display: block;
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--secondary); /* 左侧竖线，与爱好区呼应 */
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease;
+  }
+  .creation:hover {
+    border-color: var(--tertiary);
+  }
+  .creation h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.15rem;
+    color: var(--text-primary);
+  }
+  .creation:hover h3 {
+    text-decoration: underline;
+  }
+  .creation p {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    white-space: nowrap; /* 简介单行省略，不全部展示 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+  .lang::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot, var(--text-disabled));
+  }
+  #projects h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+  }
+  #projects p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  /* 文章列表 */
+  #posts ul {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+  #posts a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  #posts a:hover .post-title {
+    text-decoration: underline;
+  }
+  #posts time {
+    opacity: 0.5;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 页面底部 bar：从下往上升起入场 */
+  footer {
+    border-top: 1px solid var(--surface-container-high);
+    background: var(--surface-container-low);
+    color: var(--text-disabled);
+    font-size: 0.85rem;
+    text-align: left; /* 所有者信息靠左，与右侧身份栏呼应平衡 */
+    padding: 1rem 1.5rem;
+    opacity: 0;
+  }
+  :global(html.splash-done) footer {
+    animation: rise-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rise-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 右下角通知：拉取结果提示，停留几秒后自动消失 */
+  .toast {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 100;
+    max-width: min(320px, calc(100vw - 3rem));
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--surface-container-high);
+    border-left: 3px solid #e57373; /* 错误提示红 */
+    border-radius: 8px;
+    background: var(--surface-container-high);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    opacity: 0;
+  }
+  .toast p {
+    margin: 0;
+  }
+  .toast.success {
+    border-left-color: #7dc98f; /* 成功绿 */
+  }
+  :global(html.splash-done) .toast {
+    animation:
+      toast-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both,
+      toast-out 0.4s ease 6s forwards;
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes toast-out {
+    to { opacity: 0; transform: translateX(24px); visibility: hidden; }
+  }
+
+  /* 通知消失后，大容器底部显示的兜底说明（延迟到通知退场后浮现） */
+  .fallback {
+    margin-top: auto; /* 沉到容器底部 */
+    padding-top: 2rem; /* 与列表保持最小间距 */
+    opacity: 0;
+    font-size: 0.72rem; /* 提示风格小字 */
+    line-height: 1.7;
+    color: var(--text-disabled);
+    margin-bottom: 0;
+    padding-left: 0.65rem;
+    border-left: 3px solid #e57373; /* 红色提示竖线 */
+  }
+  :global(html.splash-done) .fallback {
+    animation: fallback-in 0.6s ease 6.4s both; /* 与 toast 退场衔接 */
+  }
+  @keyframes fallback-in {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ===== 进入动画：与开屏揭幕衔接 =====
+     动画不由固定延时驱动，而是等 <html> 挂上 splash-done（遮罩开始分开的瞬间）才启动，
+     --d 只负责同批元素之间的错峰；
+     方向：左栏主内容从左侧入场，右侧栏从右侧入场 */
+  .reveal {
+    --enter-x: -16px; /* 主内容区：从左 */
+    opacity: 0;
+    transform: translateX(var(--enter-x));
+  }
+  .sidebar .reveal {
+    --enter-x: 16px; /* 侧边栏：从右 */
+  }
+  :global(html.splash-done) .reveal {
+    animation: slide-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(var(--enter-x)); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  /* 无障碍：用户偏好减少动效时直接显示 */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    footer,
+    .toast,
+    .fallback {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* 窄屏时改回单栏，侧栏移到顶部 */
+  @media (max-width: 760px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+    .sidebar {
+      position: static;
+      order: -1; /* 侧栏排在主内容上方 */
+    }
+  }
+</style>

@@ -1,0 +1,269 @@
+---
+// 基础布局：只负责 HTML 骨架，视觉完全由你决定
+import '@fontsource/lexend-deca/400.css';
+import '@fontsource/lexend-deca/500.css';
+import '@fontsource/lexend-deca/700.css';
+
+interface Props {
+  title?: string;
+  splash?: boolean; /* 是否播放开屏动画：仅首页传 true */
+}
+
+const { title = 'Sakuyuki', splash = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- 开屏动画：填充式进度条 → 延展成全屏分割线 → 屏幕上下分开揭开页面 -->
+    {splash && (
+      <div id="splash" aria-hidden="true">
+        <div class="splash-panel top">
+          <pre id="splash-log" class="splash-log"></pre>
+          <!-- 分割线放在上面板底边，随面板一起收走 -->
+          <div class="splash-bar"></div>
+        </div>
+        <div class="splash-panel bottom"></div>
+      </div>
+    )}
+
+    <slot />
+
+    <script>
+      const splash = document.getElementById('splash');
+
+      if (!splash) {
+        // 无开屏页（如 /about）：直接标记完成，让入场动画照常播放
+        document.documentElement.classList.add('splash-done');
+      } else {
+      const logEl = document.getElementById('splash-log')!;
+
+      // ===== 左侧 network 日志：抓取真实资源加载记录 =====
+      const logged = new Set<string>();
+      const queue: { name: string; size: string }[] = [];
+      let draining = false;
+
+        // 逐条从队列取出显示，每条间隔 35ms
+        const drain = () => {
+        if (draining) return;
+        draining = true;
+        const next = () => {
+          const item = queue.shift();
+          if (!item) {
+            draining = false;
+            return;
+          }
+          const short = item.name.replace(location.origin, '').split('?')[0] || '/';
+          const line = document.createElement('div');
+          line.textContent = `[info] ${short}  ${item.size}`;
+          logEl.appendChild(line);
+          // 最多显示 8 条，超出移除最早的
+          while (logEl.children.length > 8) logEl.firstElementChild?.remove();
+          setTimeout(next, 35);
+        };
+        next();
+      };
+
+      try {
+        const po = new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) {
+            if (logged.has(e.name)) continue;
+            logged.add(e.name);
+            const kb = (e.transferSize / 1024).toFixed(1);
+            queue.push({ name: e.name, size: `${kb} KB` });
+          }
+          drain();
+        });
+        po.observe({ type: 'resource', buffered: true });
+      } catch { /* 浏览器不支持则静默跳过 */ }
+
+      const SPLASH_TOTAL_MS = 1800; // 轨道 0.6s + 填充 1s（留缓冲）
+
+      // 等动画播完且页面真正加载完 → 延展分割线 → 上下分开揭开
+      const reveal = () => {
+        splash.classList.add('extend');   // 1. 进度条向左右延展成全屏线
+        setTimeout(() => {
+          splash.classList.add('done');   // 2. 遮罩沿分割线上下分开
+          // 面板完全收走后，才通知页面内容入场（接力而非重叠）
+          const wakeContent = () => document.documentElement.classList.add('splash-done');
+          splash.addEventListener('transitionend', (e) => {
+            if (e.target === splash) return; // 只在面板过渡结束时清理
+            const panels = splash.querySelectorAll('.splash-panel');
+            if ([...panels].every((p) => getComputedStyle(p).visibility === 'hidden')) {
+              wakeContent();
+              splash.remove();
+            }
+          }, true);
+          // 兜底：动画结束后强制触发并移除（面板过渡 0.9s + 缓冲）
+          setTimeout(() => {
+            wakeContent();
+            splash?.remove();
+          }, 1000);
+        }, 700);                            // 与延展动画时长一致
+      };
+
+      if (document.readyState === 'complete') {
+        setTimeout(reveal, SPLASH_TOTAL_MS);
+      } else {
+        window.addEventListener('load', () => setTimeout(reveal, SPLASH_TOTAL_MS), { once: true });
+      }
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /* 全局主题色板：所有页面共用 */
+  :root {
+    /* 主色层级 */
+    --primary: #6750a4;
+    --secondary: #9384c7;
+    --tertiary: #b39ddb;
+
+    /* 背景 / 容器 */
+    --background: #1e1e1e;
+    --surface: #2b2930;
+    --outline: #7b748b;
+    --surface-container-low: #252329;
+    --surface-container: #2b2930;
+    --surface-container-high: #35323b;
+
+    /* 文本 */
+    --on-primary: #ffffff;
+    --on-background: #e6e1e5;
+    --on-surface: #e6e1e5;
+    --text-primary: #e6e1e5;
+    --text-secondary: #cac4d0;
+    --text-disabled: #938f99;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--on-background);
+  }
+
+  /* 仅做样式重置，方便你从零开始画 */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lexend Deca', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* ===== 开屏动画 ===== */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    pointer-events: all;
+  }
+
+  /* 上下两块遮罩面板，分开时露出页面 */
+  .splash-panel {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: calc(50% + 1px); /* 多 1px 防止分割线处漏缝 */
+    background: var(--surface); /* 遮罩底色与页面背景区分开 */
+    transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1), visibility 0.9s;
+  }
+
+  /* 上面板提到下层：让面板内的分割线能压在下面板之上（否则线的下半截被盖住，看起来像消失） */
+  .splash-panel.top { top: 0; z-index: 1; }
+  .splash-panel.bottom { bottom: 0; }
+
+  /* 分开：上板向上收、下板向下收（分割线在上面板内，自动跟随） */
+  #splash.done .splash-panel.top { transform: translateY(-101%); visibility: hidden; }
+  #splash.done .splash-panel.bottom { transform: translateY(101%); visibility: hidden; }
+  #splash.done { pointer-events: none; }
+  .splash-log {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  #splash.extend .splash-log { opacity: 0; }
+
+  /* 每条日志逐条浮现 */
+  .splash-log > div {
+    animation: log-in 0.15s ease both;
+  }
+
+  @keyframes log-in {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+      filter: blur(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0);
+    }
+  }
+
+  .splash-bar {
+    /* 定位在上面板的底边（即分割线位置），水平居中 */
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 1px);
+    width: min(40vw, 320px);
+    height: 2px;
+    margin-left: calc(min(40vw, 320px) / -2); /* 抵消 left:50%，实现居中 */
+    background: var(--surface-container-high); /* 轨道，全程可见不动 */
+    overflow: hidden;
+    transition:
+      width 0.7s cubic-bezier(0.76, 0, 0.24, 1),
+      margin-left 0.7s cubic-bezier(0.76, 0, 0.24, 1),
+      background-color 0.7s ease;
+  }
+
+  /* 延展：填满后向左右撑满全屏，变成发光分割线（保持居中） */
+  #splash.extend .splash-bar {
+    width: 100vw;
+    margin-left: -50vw;
+  }
+
+  /* 填充条：从左往右逐渐填满轨道，延展后作为发光分割线主体 */
+  .splash-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      to right,
+      var(--primary),
+      var(--tertiary)
+    ); /* 左端主色、头部最亮 */
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: fill 1s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
+    transition: box-shadow 0.7s ease;
+  }
+
+  #splash.extend .splash-bar::after {
+    box-shadow: 0 0 16px rgba(179, 157, 219, 0.6); /* 分割线发光（tertiary） */
+  }
+
+  /* 从 0 填满（保持满格不淡出，作为分割线主体） */
+  @keyframes fill {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+</style>

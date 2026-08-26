@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About | Sakuyuki">
+  <div class="page">
+    <div class="layout">
+      <main>
+        <section class="reveal">
+          <!-- About 展示容器：900×1680，顶部 300px 图片区 -->
+          <div class="about-canvas">
+            <div class="canvas-img">
+              <span class="team-tag">Moemir AI Team</span>
+            </div>
+            <div class="canvas-id">
+              <div class="canvas-avatar" aria-hidden="true"></div>
+              <div class="canvas-meta">
+                <div class="canvas-name">Sakuyuki</div>
+                <div class="canvas-role">Founder of Moemir AI Team</div>
+              </div>
+            </div>
+            <div class="canvas-msg">
+              <p>Welcome to my digital card.</p>
+              <p>I'm a freshman in college — glad you dropped by.</p>
+              <p>
+                You might find this site rather plain at first glance. I like it
+                that way. To me, it feels clean, calm, and solid — a style that
+                speaks for itself without trying too hard.
+              </p>
+              <p>
+                This site was built with vibe-coding. I don't hide that. The
+                ideas, visual direction, layout, animations, and overall design
+                are carefully shaped by me.
+              </p>
+              <p>
+                Most of my projects are built in the same way. I create things
+                because I genuinely enjoy making them, and I believe they're
+                worth making — whether they're widely known or not.
+              </p>
+              <p>There's still a lot ahead. This is just where I'm starting.</p>
+              <p class="canvas-date">— Sakuyuki · 2026.08.26</p>
+            </div>
+          </div>
+          <a class="back" href="/">← Back home</a>
+        </section>
+      </main>
+    </div>
+
+    <!-- 底部 bar -->
+    <footer>
+      <p>© 2026 Sakuyuki</p>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .layout {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 7rem 1.5rem 4rem;
+    flex: 1;
+  }
+  section h2 {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+  /* About 展示容器：900×1680，窄屏等比缩放 */
+  .about-canvas {
+    position: relative; /* 作为头像的定位基准 */
+    width: min(900px, 100%);
+    aspect-ratio: 900 / 1680;
+    background-color: var(--surface-container-low);
+    border: 1px solid var(--surface-container-high);
+    overflow: hidden; /* 裁剪内部图片 */
+  }
+  /* 容器顶部 300px 图片区 */
+  .canvas-img {
+    position: relative; /* 作为团队标签的定位基准 */
+    height: 300px;
+    background-color: var(--surface-container-high); /* 图片缺失时的占位底色 */
+    background-image: url('/images/wallpaper.png');
+    background-size: cover;
+    background-position: center;
+  }
+  /* 图片左下角：竖线 + 团队名 */
+  .team-tag {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    padding-left: 0.65rem;
+    border-left: 3px solid var(--secondary);
+    font-size: 2.3rem;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  }
+  /* 头像 + 名字横排 */
+  .canvas-id {
+    display: flex;
+    align-items: flex-end; /* 底部对齐 */
+    gap: 1rem;
+    margin: 1.5rem 1.5rem 0; /* 左对齐，与图片保持间距 */
+  }
+  /* 容器头像：位于图片下方（外层容器内、与图片不接触） */
+  .canvas-avatar {
+    width: 96px;
+    height: 96px;
+    background-color: var(--surface-container-high);
+    background-image: url('/images/sakuyukipfp.png');
+    background-size: cover;
+    background-position: center;
+  }
+  .canvas-name {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .canvas-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+  .canvas-role {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  /* 我想说的话 */
+  .canvas-msg {
+    margin: 1.5rem;
+    display: grid;
+    gap: 0.7rem;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+  .canvas-msg p {
+    margin: 0;
+  }
+  .canvas-date {
+    justify-self: end; /* 签名日期靠右 */
+    font-size: 0.75rem;
+    color: var(--text-disabled);
+  }
+  .back {
+    display: inline-block;
+    margin-top: 2rem;
+    color: var(--tertiary);
+    text-decoration: none;
+  }
+  .back:hover {
+    text-decoration: underline;
+  }
+
+  /* 底部 bar：与首页一致 */
+  footer {
+    border-top: 1px solid var(--surface-container-high);
+    background: var(--surface-container-low);
+    color: var(--text-disabled);
+    font-size: 0.85rem;
+    text-align: left;
+    padding: 1rem 1.5rem;
+    opacity: 0;
+  }
+  :global(html.splash-done) footer {
+    animation: rise-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rise-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 入场动画：与首页一致 */
+  .reveal {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  :global(html.splash-done) .reveal {
+    animation: slide-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    footer {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
