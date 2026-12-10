@@ -8,14 +8,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // 社交链接（href 换成你的真实地址；external 为 true 时新标签页打开）
 const socials: { name: string; href: string; external?: boolean }[] = [
   { name: 'GitHub', href: 'https://github.com/Sakurayuki-A', external: true },
-  { name: 'Email', href: 'mailto:you@example.com' },
+  { name: 'Email', href: 'mailto:nnanakey@outlook.com' },
 ];
-
-// 所属组织：GitHub 上没有公开 org，手动维护
-const org = { name: 'Moemir AI Team', href: 'https://github.com/' };
 ---
 
-<BaseLayout title="Sakuyuki" hideNav>
+<BaseLayout title="Sakuyuki">
   <div class="page">
     <div class="layout">
       <!-- ===== 数字名片：头像 + 名字 + 社交 + 简介 ===== -->
@@ -24,13 +21,6 @@ const org = { name: 'Moemir AI Team', href: 'https://github.com/' };
           <a class="avatar-link" href={`${base}/about`} aria-label="About Sakuyuki">
             <div class="avatar">
               <span class="avatar-img"></span>
-              <span class="click-ico" aria-hidden="true">
-                <img
-                  src="https://api.iconify.design/mdi/cursor-default-click.svg?color=%23191919"
-                  alt=""
-                  loading="lazy"
-                />
-              </span>
             </div>
           </a>
         </div>
@@ -54,22 +44,23 @@ const org = { name: 'Moemir AI Team', href: 'https://github.com/' };
                   href={s.href}
                   target={s.external ? '_blank' : undefined}
                   rel={s.external ? 'noopener noreferrer' : undefined}
+                  aria-label={s.name}
+                  title={s.name}
                 >
-                  {s.name}
+                  {s.name === 'GitHub' ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2a4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6c-.6.6-.6 1.2-.5 2V21"/>
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m3 7l9 6l9-6"/></g>
+                    </svg>
+                  )}
                 </a>
               </li>
             ))
           }
         </ul>
-
-        <!-- 爱好 & 主要做的事 & 组织：内容在这里改 -->
-        <div class="about">
-          <p class="reveal" style="--d: 0.35s">Hobbies: Vibe coding, UI Engineering, ACG, Anime, Game</p>
-          <p class="reveal" style="--d: 0.45s">Mainly into UI, Software Engineering &amp; the Web.</p>
-          <p class="reveal" style="--d: 0.55s">
-            Org: <a href={org.href} target="_blank" rel="noopener noreferrer">{org.name}</a>
-          </p>
-        </div>
       </aside>
 
       <!-- ===== 资料右侧导航：标题 + 右侧箭头 ===== -->
@@ -152,24 +143,6 @@ const org = { name: 'Moemir AI Team', href: 'https://github.com/' };
     -webkit-mask: url('/images/avatar-mask.svg') center / 100% 100% no-repeat;
     mask: url('/images/avatar-mask.svg') center / 100% 100% no-repeat;
   }
-  /* 左下角 click 图标 */
-  .click-ico {
-    position: absolute;
-    left: 6px;
-    bottom: 6px;
-    width: 32px;
-    height: 32px;
-    display: grid;
-    place-items: center;
-    transition: transform 0.2s ease;
-  }
-  .click-ico img {
-    width: 24px;
-    height: 24px;
-  }
-  .avatar:hover .click-ico {
-    transform: scale(1.1);
-  }
   .avatar-img {
     display: block;
     width: 100%;
@@ -211,27 +184,6 @@ const org = { name: 'Moemir AI Team', href: 'https://github.com/' };
     flex-direction: column;
   }
 
-  /* 社交链接下方的爱好/简介 */
-  .about {
-    width: 100%; /* 撑开侧栏宽度，竖线贴左右缘 */
-    display: grid;
-    gap: 0.4rem;
-  }
-  .about p {
-    margin: 0;
-    font-size: 0.8rem;
-    line-height: 1.6;
-    color: var(--text-secondary);
-    text-wrap: balance; /* 两行长度均衡，避免孤立单词 */
-  }
-  .about a {
-    color: var(--tertiary);
-    text-decoration: none;
-  }
-  .about a:hover {
-    text-decoration: underline;
-  }
-
   /* 社交链接（横排） */
   .socials {
     list-style: none;
@@ -243,6 +195,14 @@ const org = { name: 'Moemir AI Team', href: 'https://github.com/' };
   }
   .socials a:hover {
     color: var(--tertiary);
+  }
+  .socials a svg {
+    display: block;
+  }
+  .socials a svg path,
+  .socials a svg circle,
+  .socials a svg line {
+    vector-effect: non-scaling-stroke;
   }
 
   /* 资料右侧导航：无副标题，标题 + 右侧箭头 */

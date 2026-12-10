@@ -9,9 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <section class="reveal">
           <!-- About 展示容器：900×1680，顶部 300px 图片区 -->
           <div class="about-canvas">
-            <div class="canvas-img">
-              <span class="team-tag">Moemir AI Team</span>
-            </div>
+            <div class="canvas-img"></div>
             <div class="canvas-id">
               <div class="canvas-avatar" aria-hidden="true"></div>
               <div class="canvas-meta">
@@ -20,24 +18,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               </div>
             </div>
             <div class="canvas-msg">
-              <p>Welcome to my digital card.</p>
-              <p>I'm a freshman in college — glad you dropped by.</p>
-              <p>
-                You might find this site rather plain at first glance. I like it
-                that way. To me, it feels clean, calm, and solid — a style that
-                speaks for itself without trying too hard.
-              </p>
-              <p>
-                This site was built with vibe-coding. I don't hide that. The
-                ideas, visual direction, layout, animations, and overall design
-                are carefully shaped by me.
-              </p>
-              <p>
-                Most of my projects are built in the same way. I create things
-                because I genuinely enjoy making them, and I believe they're
-                worth making — whether they're widely known or not.
-              </p>
-              <p>There's still a lot ahead. This is just where I'm starting.</p>
+              <p>She always thinks I'm a real software engineer. I only told her part of it—that I only program using Deepseek and GLM. I'm sorry.</p>
+
+              <div class="canvas-info">
+                <p>Hobbies: putting DeepSeek-chan and GLM-chan under unreasonable amounts of pressure</p>
+                <p>Mainly into UI, Software Engineering &amp; the Web.</p>
+                <p>
+                  Org: nobody
+                </p>
+              </div>
+
               <p class="canvas-date">— <span translate="no" class="notranslate">Sakuyuki</span> · 2026.08.26</p>
             </div>
           </div>
@@ -62,9 +52,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     max-width: 960px;
     width: 100%;
     margin: 0 auto;
-    padding: 7rem 1.5rem 4rem;
+    padding: 3rem 1.5rem 4rem;
     flex: 1;
   }
+  .canvas-info {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--surface-container-high);
+  }
+  .canvas-info p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    text-wrap: balance;
+  }
+  .canvas-info a {
+    color: var(--tertiary);
+    text-decoration: none;
+  }
+  .canvas-info a:hover {
+    text-decoration: underline;
+  }
+
   section h2 {
     font-size: 0.875rem;
     text-transform: uppercase;
@@ -83,24 +95,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   /* 容器顶部 300px 图片区 */
   .canvas-img {
-    position: relative; /* 作为团队标签的定位基准 */
     height: 300px;
     background-color: var(--surface-container-high); /* 图片缺失时的占位底色 */
     background-image: url('/images/wallpaper.png');
     background-size: cover;
     background-position: center;
-  }
-  /* 图片左下角：竖线 + 团队名 */
-  .team-tag {
-    position: absolute;
-    left: 1rem;
-    bottom: 1rem;
-    padding-left: 0.65rem;
-    border-left: 3px solid var(--secondary);
-    font-size: 2.3rem;
-    letter-spacing: 0.04em;
-    color: #ffffff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
   }
   /* 头像 + 名字横排 */
   .canvas-id {
