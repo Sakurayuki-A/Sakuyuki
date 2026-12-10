@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+// 开发环境显示草稿；生产构建只发布正式文章
+const posts = (
+  await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft)
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+// 按年份分组，新的年份在前
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  const group = byYear.get(year) ?? [];
+  group.push(post);
+  byYear.set(year, group);
+}
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+
+const formatDay = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    timeZone: 'UTC',
+  });
+---
+
+<BaseLayout title="Archive | Sakuyuki">
+  <div class="page">
+    <div class="layout">
+      <header class="reveal">
+        <h1>Archive</h1>
+        <p>Everything I've written, by year.</p>
+      </header>
+
+      {
+        years.length === 0 && (
+          <p class="empty">The archive is empty for now — posts will collect here.</p>
+        )
+      }
+
+      <div class="years">
+        {
+          years.map(([year, list], i) => (
+            <section class="year reveal" style={`--d: ${(0.1 + i * 0.08).toFixed(2)}s`}>
+              <h2>{year}</h2>
+              <div class="year-list">
+                {list.map((post) => (
+                  <a class="entry" href={`/posts/${post.id}`}>
+                    <span class="entry-date">{formatDay(post.data.date)}</span>
+                    <span class="entry-title">{post.data.title}</span>
+                    {post.data.draft && <span class="draft">Draft</span>}
+                    <span class="entry-arrow" aria-hidden="true">→</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2026 <span translate="no" class="notranslate">Sakuyuki</span></p>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .layout {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 8rem 1.5rem 4rem;
+    flex: 1;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+  header p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+  }
+
+  /* 年份 + 当年文章 */
+  .years {
+    display: flex;
+    flex-direction: column;
+  }
+  .year {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--surface-container-high);
+  }
+  .year:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .year h2 {
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--text-disabled);
+    font-variant-numeric: tabular-nums;
+  }
+  .year-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .entry {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding: 0.55rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .entry-date {
+    flex-shrink: 0;
+    width: 4.2rem;
+    font-size: 0.72rem;
+    color: var(--text-disabled);
+    font-variant-numeric: tabular-nums;
+  }
+  .entry-title {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    transition: color 0.2s ease;
+  }
+  .entry:hover .entry-title {
+    color: var(--secondary);
+  }
+  .entry-arrow {
+    margin-left: auto;
+    color: var(--tertiary);
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+  .entry:hover .entry-arrow {
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+  .draft {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+    border: 1px solid var(--secondary);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+  .empty {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text-disabled);
+  }
+
+  /* 底部 bar */
+  footer {
+    border-top: 1px solid var(--surface-container-high);
+    background: var(--surface-container-low);
+    color: var(--text-disabled);
+    font-size: 0.85rem;
+    text-align: left;
+    padding: 1rem 1.5rem;
+    opacity: 0;
+    animation: rise-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rise-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 入场动画 */
+  .reveal {
+    opacity: 0;
+    transform: translateX(-16px);
+    animation: slide-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    footer {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .layout {
+      padding-top: 6rem;
+    }
+    .year {
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+  }
+</style>

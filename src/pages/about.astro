@@ -15,7 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <div class="canvas-id">
               <div class="canvas-avatar" aria-hidden="true"></div>
               <div class="canvas-meta">
-                <div class="canvas-name">Sakuyuki</div>
+                <div class="canvas-name notranslate" translate="no">Sakuyuki</div>
                 <div class="canvas-role">Founder of Moemir AI Team</div>
               </div>
             </div>
@@ -38,17 +38,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 worth making — whether they're widely known or not.
               </p>
               <p>There's still a lot ahead. This is just where I'm starting.</p>
-              <p class="canvas-date">— Sakuyuki · 2026.08.26</p>
+              <p class="canvas-date">— <span translate="no" class="notranslate">Sakuyuki</span> · 2026.08.26</p>
             </div>
           </div>
-          <a class="back" href="/">← Back home</a>
         </section>
       </main>
     </div>
 
     <!-- 底部 bar -->
     <footer>
-      <p>© 2026 Sakuyuki</p>
+      <p>© 2026 <span translate="no" class="notranslate">Sakuyuki</span></p>
     </footer>
   </div>
 </BaseLayout>
@@ -115,7 +114,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     width: 96px;
     height: 96px;
     background-color: var(--surface-container-high);
-    background-image: url('/images/sakuyukipfp.png');
+    background-image: url('https://avatars.githubusercontent.com/u/190812823?v=4');
     background-size: cover;
     background-position: center;
   }
@@ -170,8 +169,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     text-align: left;
     padding: 1rem 1.5rem;
     opacity: 0;
-  }
-  :global(html.splash-done) footer {
     animation: rise-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   @keyframes rise-up {
@@ -179,12 +176,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* 入场动画：与首页一致 */
+  /* 入场动画：页面加载即播放，与首页一致 */
   .reveal {
     opacity: 0;
     transform: translateX(-16px);
-  }
-  :global(html.splash-done) .reveal {
     animation: slide-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   @keyframes slide-in {

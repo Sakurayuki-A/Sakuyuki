@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+// 开发环境显示草稿；生产构建只发布正式文章
+const posts = (
+  await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft)
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    timeZone: 'UTC',
+  });
+---
+
+<BaseLayout title="Posts | Sakuyuki">
+  <div class="page">
+    <div class="layout">
+      <header class="reveal">
+        <h1>Posts</h1>
+        <p>Notes on design, code, and the things I build.</p>
+      </header>
+
+      <div class="list">
+        {
+          posts.length === 0 && (
+            <p class="empty">Nothing here yet — the first post is on its way.</p>
+          )
+        }
+        {
+          posts.map((post, i) => (
+            <a
+              class="post reveal"
+              href={`/posts/${post.id}`}
+              style={`--d: ${(0.1 + i * 0.06).toFixed(2)}s`}
+            >
+              <time datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+              <span class="post-title">{post.data.title}</span>
+              {post.data.draft && <span class="draft">Draft</span>}
+              <span class="post-arrow" aria-hidden="true">→</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2026 <span translate="no" class="notranslate">Sakuyuki</span></p>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .layout {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 8rem 1.5rem 4rem;
+    flex: 1;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+  header p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+  }
+
+  /* 文章列表：日期 + 标题 + 箭头 */
+  .list {
+    display: flex;
+    flex-direction: column;
+  }
+  .post {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .post + .post {
+    border-top: 1px solid var(--surface-container-high);
+  }
+  .post time {
+    flex-shrink: 0;
+    width: 7.5rem;
+    font-size: 0.72rem;
+    color: var(--text-disabled);
+    font-variant-numeric: tabular-nums;
+  }
+  .post-title {
+    font-size: 1rem;
+    color: var(--text-primary);
+    transition: color 0.2s ease;
+  }
+  .post:hover .post-title {
+    color: var(--secondary);
+  }
+  .post-arrow {
+    margin-left: auto;
+    color: var(--tertiary);
+    font-size: 1rem;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+  .post:hover .post-arrow {
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+  .draft {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+    border: 1px solid var(--secondary);
+    border-radius: 4px;
+    padding: 0.1rem 0.4rem;
+  }
+  .empty {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text-disabled);
+    padding: 1rem 0;
+  }
+
+  /* 底部 bar */
+  footer {
+    border-top: 1px solid var(--surface-container-high);
+    background: var(--surface-container-low);
+    color: var(--text-disabled);
+    font-size: 0.85rem;
+    text-align: left;
+    padding: 1rem 1.5rem;
+    opacity: 0;
+    animation: rise-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rise-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 入场动画 */
+  .reveal {
+    opacity: 0;
+    transform: translateX(-16px);
+    animation: slide-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    footer {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .layout {
+      padding-top: 6rem;
+    }
+    .post {
+      flex-wrap: wrap;
+      gap: 0.35rem 0.75rem;
+    }
+    .post time {
+      width: 100%;
+    }
+  }
+</style>

@@ -6,10 +6,22 @@ import '@fontsource/lexend-deca/700.css';
 
 interface Props {
   title?: string;
-  splash?: boolean; /* 是否播放开屏动画：仅首页传 true */
+  hideNav?: boolean; /* 首页用资料右侧的内嵌导航，隐藏全局导航 */
 }
 
-const { title = 'Sakuyuki', splash = false } = Astro.props;
+const { title = 'Sakuyuki', hideNav = false } = Astro.props;
+
+// 站点导航：根据当前路径高亮
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const navLinks = [
+  { name: 'Home', href: '/' },
+  { name: 'Posts', href: '/posts' },
+  { name: 'Archive', href: '/archive' },
+  { name: 'Projects', href: '/projects' },
+  { name: 'About', href: '/about' },
+];
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
 ---
 
 <!doctype html>
@@ -19,101 +31,65 @@ const { title = 'Sakuyuki', splash = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <!-- 站点图标：头像同款角色图标 -->
+    <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+    <link rel="apple-touch-icon" href="/favicon.png?v=2" />
+    <!-- 主题预加载：在首帧前应用已选配色（默认紫色），避免刷新闪烁 -->
+    <script is:inline>
+      (() => {
+        try {
+          if (localStorage.getItem('theme') === 'teal') {
+            document.documentElement.dataset.theme = 'teal';
+          }
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
-    <!-- 开屏动画：填充式进度条 → 延展成全屏分割线 → 屏幕上下分开揭开页面 -->
-    {splash && (
-      <div id="splash" aria-hidden="true">
-        <div class="splash-panel top">
-          <pre id="splash-log" class="splash-log"></pre>
-          <!-- 分割线放在上面板底边，随面板一起收走 -->
-          <div class="splash-bar"></div>
-        </div>
-        <div class="splash-panel bottom"></div>
-      </div>
-    )}
-
     <slot />
 
-    <script>
-      const splash = document.getElementById('splash');
+    <!-- 站点导航：宽屏是左侧竖向轨道，窄屏收成左上角悬浮胶囊 -->
+    {!hideNav && (
+      <nav class="site-nav" aria-label="Main">
+        {
+          navLinks.map((link) => (
+            <a
+              href={link.href}
+              class:list={['nav-link', { active: isActive(link.href) }]}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+            >
+              {link.name}
+            </a>
+          ))
+        }
+      </nav>
+    )}
 
-      if (!splash) {
-        // 无开屏页（如 /about）：直接标记完成，让入场动画照常播放
-        document.documentElement.classList.add('splash-done');
-      } else {
-      const logEl = document.getElementById('splash-log')!;
+    <!-- 配色切换：圆点显示当前主题主色（紫 / 青绿） -->
+    <button
+      id="theme-toggle"
+      class="theme-toggle"
+      type="button"
+      aria-label="Toggle color theme"
+      title="Toggle color theme"
+    >
+      <span class="theme-dot" aria-hidden="true"></span>
+    </button>
 
-      // ===== 左侧 network 日志：抓取真实资源加载记录 =====
-      const logged = new Set<string>();
-      const queue: { name: string; size: string }[] = [];
-      let draining = false;
-
-        // 逐条从队列取出显示，每条间隔 35ms
-        const drain = () => {
-        if (draining) return;
-        draining = true;
-        const next = () => {
-          const item = queue.shift();
-          if (!item) {
-            draining = false;
-            return;
-          }
-          const short = item.name.replace(location.origin, '').split('?')[0] || '/';
-          const line = document.createElement('div');
-          line.textContent = `[info] ${short}  ${item.size}`;
-          logEl.appendChild(line);
-          // 最多显示 8 条，超出移除最早的
-          while (logEl.children.length > 8) logEl.firstElementChild?.remove();
-          setTimeout(next, 35);
-        };
-        next();
-      };
-
-      try {
-        const po = new PerformanceObserver((list) => {
-          for (const e of list.getEntries()) {
-            if (logged.has(e.name)) continue;
-            logged.add(e.name);
-            const kb = (e.transferSize / 1024).toFixed(1);
-            queue.push({ name: e.name, size: `${kb} KB` });
-          }
-          drain();
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const root = document.documentElement;
+          const toTeal = root.dataset.theme !== 'teal';
+          if (toTeal) root.dataset.theme = 'teal';
+          else delete root.dataset.theme;
+          try {
+            localStorage.setItem('theme', toTeal ? 'teal' : 'purple');
+          } catch {}
         });
-        po.observe({ type: 'resource', buffered: true });
-      } catch { /* 浏览器不支持则静默跳过 */ }
-
-      const SPLASH_TOTAL_MS = 1800; // 轨道 0.6s + 填充 1s（留缓冲）
-
-      // 等动画播完且页面真正加载完 → 延展分割线 → 上下分开揭开
-      const reveal = () => {
-        splash.classList.add('extend');   // 1. 进度条向左右延展成全屏线
-        setTimeout(() => {
-          splash.classList.add('done');   // 2. 遮罩沿分割线上下分开
-          // 面板完全收走后，才通知页面内容入场（接力而非重叠）
-          const wakeContent = () => document.documentElement.classList.add('splash-done');
-          splash.addEventListener('transitionend', (e) => {
-            if (e.target === splash) return; // 只在面板过渡结束时清理
-            const panels = splash.querySelectorAll('.splash-panel');
-            if ([...panels].every((p) => getComputedStyle(p).visibility === 'hidden')) {
-              wakeContent();
-              splash.remove();
-            }
-          }, true);
-          // 兜底：动画结束后强制触发并移除（面板过渡 0.9s + 缓冲）
-          setTimeout(() => {
-            wakeContent();
-            splash?.remove();
-          }, 1000);
-        }, 700);                            // 与延展动画时长一致
-      };
-
-      if (document.readyState === 'complete') {
-        setTimeout(reveal, SPLASH_TOTAL_MS);
-      } else {
-        window.addEventListener('load', () => setTimeout(reveal, SPLASH_TOTAL_MS), { once: true });
-      }
-      }
+      })();
     </script>
   </body>
 </html>
@@ -143,6 +119,169 @@ const { title = 'Sakuyuki', splash = false } = Astro.props;
     --text-disabled: #938f99;
   }
 
+  /* ===== 配色预设：青绿（#161616 背景 + #00DECB 主色） =====
+     紫色是默认主题，保持原值不动；此处仅在切换时覆盖变量 */
+  :root[data-theme='teal'] {
+    --primary: #00decb;
+    --secondary: #5ee8dd;
+    --tertiary: #9bf3eb;
+
+    --background: #161616;
+    --surface: #1f1f1f;
+    --outline: #5d6b69;
+    --surface-container-low: #1b1b1b;
+    --surface-container: #1f1f1f;
+    --surface-container-high: #292929;
+
+    --on-primary: #00231f;
+    --on-background: #e7ecea;
+    --on-surface: #e7ecea;
+    --text-primary: #e7ecea;
+    --text-secondary: #c2ccca;
+    --text-disabled: #7d8987;
+  }
+
+  /* 右上角切换按钮：圆点即当前主题主色 */
+  .theme-toggle {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 1000;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--surface-container-high);
+    border-radius: 50%;
+    background: var(--surface-container-low);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .theme-toggle:hover {
+    transform: scale(1.08);
+    border-color: var(--secondary);
+  }
+  .theme-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--primary);
+    transition: background 0.25s ease;
+  }
+
+  /* ===== 站点导航 =====
+     中窄屏：左上角悬浮胶囊；宽屏：左侧竖向轨道（不用传统 topbar） */
+  .site-nav {
+    position: fixed;
+    top: 1.25rem;
+    left: 1.25rem;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem;
+    border: 1px solid var(--surface-container-high);
+    border-radius: 999px;
+    background: var(--surface-container-low); /* 不支持 color-mix 时的兜底 */
+    background: color-mix(in srgb, var(--surface-container-low) 86%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .nav-link {
+    position: relative;
+    padding: 0.42rem 0.68rem;
+    border-radius: 999px;
+    color: var(--text-disabled);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  /* Hover：一条线从左向右填充（胶囊态） */
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0.68rem;
+    right: 0.68rem;
+    bottom: 0.24rem;
+    height: 1.5px;
+    border-radius: 999px;
+    background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+  .nav-link:hover {
+    color: var(--text-secondary);
+  }
+  .nav-link.active {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+
+  /* 宽屏：导航脱离顶栏，变成页面左侧的竖向轨道 */
+  @media (min-width: 1200px) {
+    .site-nav {
+      top: 50%;
+      left: 2rem;
+      transform: translateY(-50%);
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      backdrop-filter: none;
+    }
+    .nav-link {
+      position: relative;
+      padding: 0 0 0 1rem;
+      border-radius: 0;
+      background: none;
+      letter-spacing: 0.14em;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .nav-link:hover {
+      transform: translateX(2px);
+    }
+    /* Hover：竖排态下划线同样从左向右填充 */
+    .nav-link::after {
+      left: 1rem;
+      right: 0;
+      bottom: -0.4rem;
+      height: 1.5px;
+      border-radius: 0;
+    }
+    /* 宽屏左侧的小圆点：当前页高亮 */
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.35;
+      transform: translateY(-50%);
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+    .nav-link.active {
+      color: var(--primary);
+      background: none;
+    }
+    .nav-link.active::before {
+      opacity: 1;
+      background: var(--primary);
+      transform: translateY(-50%) scale(1.4);
+    }
+  }
+
   body {
     background: var(--background);
     color: var(--on-background);
@@ -153,117 +292,5 @@ const { title = 'Sakuyuki', splash = false } = Astro.props;
 
   body {
     font-family: 'Lexend Deca', ui-sans-serif, system-ui, sans-serif;
-  }
-
-  /* ===== 开屏动画 ===== */
-  #splash {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: grid;
-    place-items: center;
-    pointer-events: all;
-  }
-
-  /* 上下两块遮罩面板，分开时露出页面 */
-  .splash-panel {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    height: calc(50% + 1px); /* 多 1px 防止分割线处漏缝 */
-    background: var(--surface); /* 遮罩底色与页面背景区分开 */
-    transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1), visibility 0.9s;
-  }
-
-  /* 上面板提到下层：让面板内的分割线能压在下面板之上（否则线的下半截被盖住，看起来像消失） */
-  .splash-panel.top { top: 0; z-index: 1; }
-  .splash-panel.bottom { bottom: 0; }
-
-  /* 分开：上板向上收、下板向下收（分割线在上面板内，自动跟随） */
-  #splash.done .splash-panel.top { transform: translateY(-101%); visibility: hidden; }
-  #splash.done .splash-panel.bottom { transform: translateY(101%); visibility: hidden; }
-  #splash.done { pointer-events: none; }
-  .splash-log {
-    position: absolute;
-    top: 24px;
-    left: 24px;
-    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-    font-size: 12px;
-    line-height: 1.8;
-    color: var(--text-secondary);
-    white-space: pre-wrap;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-
-  #splash.extend .splash-log { opacity: 0; }
-
-  /* 每条日志逐条浮现 */
-  .splash-log > div {
-    animation: log-in 0.15s ease both;
-  }
-
-  @keyframes log-in {
-    from {
-      opacity: 0;
-      transform: translateX(-12px);
-      filter: blur(2px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-      filter: blur(0);
-    }
-  }
-
-  .splash-bar {
-    /* 定位在上面板的底边（即分割线位置），水平居中 */
-    position: absolute;
-    left: 50%;
-    top: calc(100% - 1px);
-    width: min(40vw, 320px);
-    height: 2px;
-    margin-left: calc(min(40vw, 320px) / -2); /* 抵消 left:50%，实现居中 */
-    background: var(--surface-container-high); /* 轨道，全程可见不动 */
-    overflow: hidden;
-    transition:
-      width 0.7s cubic-bezier(0.76, 0, 0.24, 1),
-      margin-left 0.7s cubic-bezier(0.76, 0, 0.24, 1),
-      background-color 0.7s ease;
-  }
-
-  /* 延展：填满后向左右撑满全屏，变成发光分割线（保持居中） */
-  #splash.extend .splash-bar {
-    width: 100vw;
-    margin-left: -50vw;
-  }
-
-  /* 填充条：从左往右逐渐填满轨道，延展后作为发光分割线主体 */
-  .splash-bar::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      to right,
-      var(--primary),
-      var(--tertiary)
-    ); /* 左端主色、头部最亮 */
-    transform-origin: left center;
-    transform: scaleX(0);
-    animation: fill 1s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
-    transition: box-shadow 0.7s ease;
-  }
-
-  #splash.extend .splash-bar::after {
-    box-shadow: 0 0 16px rgba(179, 157, 219, 0.6); /* 分割线发光（tertiary） */
-  }
-
-  /* 从 0 填满（保持满格不淡出，作为分割线主体） */
-  @keyframes fill {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
   }
 </style>

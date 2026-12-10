@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// ===== 数据区：想改内容只动这里 =====
+
+// 构建时拉取 GitHub 公开仓库（按最近更新，取 12 个）；新仓库需重新部署才出现
+let repos: any[] = [];
+try {
+  const res = await fetch(
+    'https://api.github.com/users/Sakurayuki-A/repos?sort=updated&direction=desc&per_page=12',
+    { headers: { 'User-Agent': 'sakuyuki-blog' } },
+  );
+  if (res.ok) repos = await res.json();
+} catch {
+  // 构建时网络失败则留空，页面右下角会弹通知提示
+}
+
+// 简介按字数截断：超过 max 个字只显示前 max 个 + …
+const clampText = (text: string | null, max = 80) => {
+  if (!text || text.length <= max) return text ?? 'No description yet.';
+  return text.slice(0, max) + '…';
+};
+
+// 语言圆点配色（GitHub Linguist 风格），未收录的语言用灰色
+const langColors: Record<string, string> = {
+  CSS: '#563d7c',
+  JavaScript: '#f1e05a',
+  TypeScript: '#3178c6',
+  HTML: '#e34c26',
+  Python: '#3572a5',
+  Java: '#b07219',
+  Go: '#00add8',
+  Rust: '#dea584',
+  C: '#555555',
+  'C++': '#f34b7d',
+  'C#': '#178600',
+  Shell: '#89e051',
+  Lua: '#000080',
+  Vue: '#41b883',
+  Kotlin: '#a97bff',
+  Swift: '#f05138',
+  Dart: '#00b4ab',
+  PHP: '#4f5d95',
+  Ruby: '#701516',
+};
+---
+
+<BaseLayout title="Projects | Sakuyuki">
+  <div class="page">
+    <div class="layout">
+      <main>
+        <header class="reveal">
+          <h1>Projects</h1>
+          <p>
+            Things I build for fun — UI engineering, tools, and games. Pulled
+            from my GitHub, most recently updated first.
+          </p>
+        </header>
+
+        <div class="creations">
+          {
+            repos.length === 0 && (
+              <p class="fallback">
+                This area is meant to show my GitHub repositories, but due to
+                various external factors, the fetch did not succeed.
+              </p>
+            )
+          }
+          {
+            repos.map((r, i) => (
+              <a
+                class="creation reveal"
+                style={`--d: ${(0.1 + i * 0.08).toFixed(2)}s`}
+                href={r.html_url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <h3>{r.name}</h3>
+                <p>{clampText(r.description)}</p>
+                {r.language && (
+                  <span
+                    class="lang"
+                    style={`--dot: ${langColors[r.language] ?? 'var(--text-disabled)'}`}
+                  >
+                    {r.language}
+                  </span>
+                )}
+              </a>
+            ))
+          }
+        </div>
+      </main>
+    </div>
+
+    <footer>
+      <p>© 2026 <span translate="no" class="notranslate">Sakuyuki</span></p>
+    </footer>
+  </div>
+
+  <!-- 仓库拉取结果通知 -->
+  {
+    repos.length === 0 ? (
+      <div class="toast" role="status">
+        <p>Failed to load GitHub repositories — will retry on next deploy.</p>
+      </div>
+    ) : (
+      <div class="toast success" role="status">
+        <p>GitHub repositories loaded successfully.</p>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 单栏：专注项目列表，最大宽度收窄便于阅读 */
+  .layout {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 8rem 1.5rem 4rem;
+    flex: 1;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+  header p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+  }
+
+  /* 项目列表：竖线风格，与全站一致 */
+  .creations {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+  }
+  .creation {
+    display: block;
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--secondary);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease;
+  }
+  .creation:hover {
+    border-color: var(--tertiary);
+  }
+  .creation h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+  }
+  .creation:hover h3 {
+    text-decoration: underline;
+  }
+  .creation p {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+  .lang::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot, var(--text-disabled));
+  }
+
+  /* 底部 bar：与全站一致 */
+  footer {
+    border-top: 1px solid var(--surface-container-high);
+    background: var(--surface-container-low);
+    color: var(--text-disabled);
+    font-size: 0.85rem;
+    text-align: left;
+    padding: 1rem 1.5rem;
+    opacity: 0;
+    animation: rise-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes rise-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 右下角通知：拉取结果提示，停留几秒后自动消失 */
+  .toast {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 100;
+    max-width: min(320px, calc(100vw - 3rem));
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--surface-container-high);
+    border-left: 3px solid #e57373;
+    border-radius: 8px;
+    background: var(--surface-container-high);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    opacity: 0;
+    animation:
+      toast-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both,
+      toast-out 0.4s ease 6s forwards;
+  }
+  .toast p {
+    margin: 0;
+  }
+  .toast.success {
+    border-left-color: #7dc98f;
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes toast-out {
+    to { opacity: 0; transform: translateX(24px); visibility: hidden; }
+  }
+
+  /* 拉取失败时容器底部的兜底说明（延迟到通知退场后浮现） */
+  .fallback {
+    opacity: 0;
+    font-size: 0.72rem;
+    line-height: 1.7;
+    color: var(--text-disabled);
+    margin-bottom: 0;
+    padding-left: 0.65rem;
+    border-left: 3px solid #e57373;
+    animation: fallback-in 0.6s ease 6.4s both;
+  }
+  @keyframes fallback-in {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* 入场动画：页面加载即播放，--d 负责错峰 */
+  .reveal {
+    opacity: 0;
+    transform: translateX(-16px);
+    animation: slide-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  /* 无障碍：用户偏好减少动效时直接显示 */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    footer,
+    .toast,
+    .fallback {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .layout {
+      padding-top: 6rem;
+    }
+    header h1 {
+      font-size: 1.6rem;
+    }
+  }
+</style>
