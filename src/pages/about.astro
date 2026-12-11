@@ -14,17 +14,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               <div class="canvas-avatar" aria-hidden="true"></div>
               <div class="canvas-meta">
                 <div class="canvas-name notranslate" translate="no">Sakuyuki</div>
-                <div class="canvas-role">Founder of Moemir AI Team</div>
+                <div class="canvas-role" data-i18n="about.role">Founder of Moemir AI Team</div>
               </div>
             </div>
             <div class="canvas-msg">
-              <p>She always thinks I'm a real software engineer. I only told her part of it—that I only program using Deepseek and GLM. I'm sorry.</p>
+              <p data-i18n="about.bio">She always thinks I'm a real software engineer. I only told her part of it—that I only program using Deepseek and GLM. I'm sorry.</p>
 
               <div class="canvas-info">
-                <p>Hobbies: putting DeepSeek-chan and GLM-chan under unreasonable amounts of pressure</p>
-                <p>
-                  Org: nobody
-                </p>
+                <p data-i18n="about.hobbies">Hobbies: putting DeepSeek-chan and GLM-chan under unreasonable amounts of pressure</p>
+                <p data-i18n="about.org">Org: nobody</p>
               </div>
 
               <p class="canvas-date">— <span translate="no" class="notranslate">Sakuyuki</span> · 2026.08.26</p>
@@ -115,6 +113,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     background-image: url('https://avatars.githubusercontent.com/u/190812823?v=4');
     background-size: cover;
     background-position: center;
+    box-shadow: var(--avatar-shadow);
   }
   .canvas-name {
     font-size: 1.3rem;

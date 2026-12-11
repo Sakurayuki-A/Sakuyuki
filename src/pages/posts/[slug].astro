@@ -36,7 +36,6 @@ const date = post.data.date.toLocaleDateString('en-US', {
       <header class="reveal">
         <p class="date">
           <time datetime={post.data.date.toISOString()}>{date}</time>
-          {post.data.draft && <span class="draft">Draft</span>}
         </p>
         <h1>{post.data.title}</h1>
       </header>
@@ -80,15 +79,6 @@ const date = post.data.date.toLocaleDateString('en-US', {
     letter-spacing: 0.05em;
     color: var(--text-disabled);
     margin-bottom: 0.75rem;
-  }
-  .draft {
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--primary);
-    border: 1px solid var(--secondary);
-    border-radius: 4px;
-    padding: 0.1rem 0.4rem;
   }
   h1 {
     font-size: 2rem;

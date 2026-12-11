@@ -1,0 +1,23 @@
+{
+  "nav.home": "Home",
+  "nav.posts": "Posts",
+  "nav.archive": "Archive",
+  "nav.projects": "Projects",
+  "nav.about": "About",
+  "about.bio": "She always thinks I'm a real software engineer. I only told her part of it—that I only program using Deepseek and GLM. I'm sorry.",
+  "about.hobbies": "Hobbies: putting DeepSeek-chan and GLM-chan under unreasonable amounts of pressure",
+  "about.org": "Org: nobody",
+  "about.role": "Founder of Moemir AI Team",
+  "home.greeting": "Nice to meet you",
+  "home.hint": "The pfp and name can be confusing, but I am actually a man.",
+  "posts.title": "Posts",
+  "posts.desc": "Notes on design, code, and the things I build.",
+  "posts.empty": "Nothing here yet — the first post is on its way.",
+  "archive.title": "Archive",
+  "archive.desc": "Everything I've written, by year.",
+  "archive.empty": "The archive is empty for now — posts will collect here.",
+  "projects.title": "Projects",
+  "projects.desc": "Things I build for fun — UI engineering, tools, and games. Pulled from my GitHub, most recently updated first.",
+  "projects.fail": "Failed to load GitHub repositories — will retry on next deploy.",
+  "projects.ok": "GitHub repositories loaded successfully."
+}

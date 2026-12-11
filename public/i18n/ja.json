@@ -1,0 +1,23 @@
+{
+  "nav.home": "ホーム",
+  "nav.posts": "投稿",
+  "nav.archive": "アーカイブ",
+  "nav.projects": "プロジェクト",
+  "nav.about": "私について",
+  "about.bio": "彼女は私を本物のソフトウェアエンジニアだと思っている。でも私は一部しか伝えていない。Deepseek と GLM でコードを書いているだけだ。ごめん。",
+  "about.hobbies": "趣味：DeepSeekちゃんとGLMちゃんに理不尽なプレッシャーをかけること",
+  "about.org": "所属：nobody",
+  "about.role": "Moemir AI Team 創設者",
+  "home.greeting": "はじめまして",
+  "home.hint": "アイコンと名前は混乱しやすいですが、実は男性です。",
+  "posts.title": "投稿",
+  "posts.desc": "デザイン、コード、そして私が作ったものについてのメモ。",
+  "posts.empty": "まだ何もありません。最初の投稿をお届けする予定です。",
+  "archive.title": "アーカイブ",
+  "archive.desc": "書いたものを年ごとにまとめています。",
+  "archive.empty": "アーカイブはまだ空です。投稿がたまっていきます。",
+  "projects.title": "プロジェクト",
+  "projects.desc": "趣味で作っているもの——UI エンジニアリング、ツール、ゲーム。GitHub から取得し、最近更新した順に並べています。",
+  "projects.fail": "GitHub リポジトリの読み込みに失敗しました。次のデプロイで再試行します。",
+  "projects.ok": "GitHub リポジトリを読み込みました。"
+}

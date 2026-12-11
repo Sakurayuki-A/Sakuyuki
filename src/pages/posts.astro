@@ -20,14 +20,14 @@ const formatDate = (date: Date) =>
   <div class="page">
     <div class="layout">
       <header class="reveal">
-        <h1>Posts</h1>
-        <p>Notes on design, code, and the things I build.</p>
+        <h1 data-i18n="posts.title">Posts</h1>
+        <p data-i18n="posts.desc">Notes on design, code, and the things I build.</p>
       </header>
 
       <div class="list">
         {
           posts.length === 0 && (
-            <p class="empty">Nothing here yet — the first post is on its way.</p>
+            <p class="empty" data-i18n="posts.empty">Nothing here yet — the first post is on its way.</p>
           )
         }
         {
@@ -41,7 +41,6 @@ const formatDate = (date: Date) =>
                 {formatDate(post.data.date)}
               </time>
               <span class="post-title">{post.data.title}</span>
-              {post.data.draft && <span class="draft">Draft</span>}
               <span class="post-arrow" aria-hidden="true">→</span>
             </a>
           ))
@@ -123,15 +122,6 @@ const formatDate = (date: Date) =>
   .post:hover .post-arrow {
     color: var(--primary);
     transform: translateX(3px);
-  }
-  .draft {
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--primary);
-    border: 1px solid var(--secondary);
-    border-radius: 4px;
-    padding: 0.1rem 0.4rem;
   }
   .empty {
     font-size: 0.85rem;

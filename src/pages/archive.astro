@@ -29,13 +29,13 @@ const formatDay = (date: Date) =>
   <div class="page">
     <div class="layout">
       <header class="reveal">
-        <h1>Archive</h1>
-        <p>Everything I've written, by year.</p>
+        <h1 data-i18n="archive.title">Archive</h1>
+        <p data-i18n="archive.desc">Everything I've written, by year.</p>
       </header>
 
       {
         years.length === 0 && (
-          <p class="empty">The archive is empty for now — posts will collect here.</p>
+          <p class="empty" data-i18n="archive.empty">The archive is empty for now — posts will collect here.</p>
         )
       }
 
@@ -49,7 +49,6 @@ const formatDay = (date: Date) =>
                   <a class="entry" href={`/posts/${post.id}`}>
                     <span class="entry-date">{formatDay(post.data.date)}</span>
                     <span class="entry-title">{post.data.title}</span>
-                    {post.data.draft && <span class="draft">Draft</span>}
                     <span class="entry-arrow" aria-hidden="true">→</span>
                   </a>
                 ))}
@@ -152,15 +151,6 @@ const formatDay = (date: Date) =>
   .entry:hover .entry-arrow {
     color: var(--primary);
     transform: translateX(3px);
-  }
-  .draft {
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--primary);
-    border: 1px solid var(--secondary);
-    border-radius: 4px;
-    padding: 0.1rem 0.4rem;
   }
   .empty {
     font-size: 0.85rem;

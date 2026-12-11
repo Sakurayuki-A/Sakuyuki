@@ -1,0 +1,23 @@
+{
+  "nav.home": "首页",
+  "nav.posts": "文章",
+  "nav.archive": "归档",
+  "nav.projects": "项目",
+  "nav.about": "关于",
+  "about.bio": "她一直以为我是真正的软件工程师。我只告诉了她一部分——我其实只用 Deepseek 和 GLM 写代码。抱歉。",
+  "about.hobbies": "兴趣爱好：给 DeepSeek 酱和 GLM 酱施加不合理的压力",
+  "about.org": "组织：nobody",
+  "about.role": "Moemir AI Team 创始人",
+  "home.greeting": "很高兴认识你",
+  "home.hint": "头像和名字可能会让人混淆，但其实我是男生。",
+  "posts.title": "文章",
+  "posts.desc": "关于设计、代码和我做的东西的一些记录。",
+  "posts.empty": "这里还空着——第一篇稿子正在路上。",
+  "archive.title": "归档",
+  "archive.desc": "我写过的所有内容，按年份整理。",
+  "archive.empty": "归档暂时是空的——文章会慢慢攒起来。",
+  "projects.title": "项目",
+  "projects.desc": "我出于兴趣做的东西——UI 工程、工具和游戏。数据来自我的 GitHub，按最近更新排序。",
+  "projects.fail": "GitHub 仓库加载失败——下次部署时再试。",
+  "projects.ok": "GitHub 仓库加载成功。"
+}

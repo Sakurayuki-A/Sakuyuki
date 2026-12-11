@@ -3,6 +3,15 @@
 import '@fontsource/lexend-deca/400.css';
 import '@fontsource/lexend-deca/500.css';
 import '@fontsource/lexend-deca/700.css';
+import { readFileSync } from 'node:fs';
+
+const readDict = (lang: string) =>
+  JSON.parse(readFileSync(`${process.cwd()}/public/i18n/${lang}.json`, 'utf-8'));
+const i18nData = JSON.stringify({
+  en: readDict('en'),
+  zh: readDict('zh'),
+  ja: readDict('ja'),
+}).replace(/</g, '\\u003c');
 
 interface Props {
   title?: string;
@@ -31,12 +40,17 @@ const isActive = (href: string) =>
     <title>{title}</title>
     <link rel="icon" type="image/png" href={`${base}/favicon.png?v=2`} />
     <link rel="apple-touch-icon" href={`${base}/favicon.png?v=2`} />
+    <script id="i18n-data" type="application/json" set:html={i18nData}></script>
     <script is:inline>
       (() => {
         try {
-          if (localStorage.getItem('theme') === 'teal') {
-            document.documentElement.dataset.theme = 'teal';
+          if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.dataset.theme = 'light';
           }
+          const accent = localStorage.getItem('accent');
+          if (accent === 'teal') document.documentElement.dataset.accent = 'teal';
+          const lang = localStorage.getItem('lang');
+          if (lang) document.documentElement.lang = lang;
         } catch {}
       })();
     </script>
@@ -50,23 +64,26 @@ const isActive = (href: string) =>
               href={link.href}
               class:list={['nav-link', { active: isActive(link.href) }]}
               aria-current={isActive(link.href) ? 'page' : undefined}
+              data-i18n={`nav.${link.name.toLowerCase()}`}
             >
-              {link.name === 'Home' && (
-                <svg class="home-icon" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-                  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></g>
-                </svg>
-              )}
               {link.name}
             </a>
           ))
         }
       </div>
       <div class="nav-right">
-        <button class="nav-icon" type="button" title="Language" aria-label="Language">
-          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9 6.371C9 10.789 6.761 13 4 13m0-6.629h7"/><path d="M5 9c0 2.144 2.252 3.908 6 4m1 7l4-9l4 9m-.9-2h-6.2M6.694 3l.793.582"/></g>
-          </svg>
-        </button>
+        <div class="lang-wrap">
+          <button id="lang-toggle" class="nav-icon" type="button" title="Language" aria-label="Language" aria-expanded="false">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M9 6.371C9 10.789 6.761 13 4 13m0-6.629h7"/><path d="M5 9c0 2.144 2.252 3.908 6 4m1 7l4-9l4 9m-.9-2h-6.2M6.694 3l.793.582"/></g>
+            </svg>
+          </button>
+          <div id="lang-menu" class="lang-menu is-hidden">
+            <button class="lang-option" type="button" data-lang="zh-CN" aria-pressed="false">CN</button>
+            <button class="lang-option" type="button" data-lang="en" aria-pressed="true">EN</button>
+            <button class="lang-option" type="button" data-lang="ja" aria-pressed="false">JP</button>
+          </div>
+        </div>
         <span class="nav-icon" title="RSS" aria-label="RSS">
           <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9"/>
@@ -90,9 +107,9 @@ const isActive = (href: string) =>
               <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 21a9 9 0 0 1 0-18c4.97 0 9 3.582 9 8c0 1.06-.474 2.078-1.318 2.828S17.693 15 16.5 15H14a2 2 0 0 0-1 3.75A1.3 1.3 0 0 1 12 21"/><path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0m4-3a1 1 0 1 0 2 0a1 1 0 1 0-2 0m4 3a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></g>
             </svg>
           </button>
-          <div id="palette-menu" class="palette-menu" hidden>
-            <button class="palette-swatch" type="button" data-theme-choice="purple" style="background:#6750a4" aria-label="Purple theme" aria-pressed="true"></button>
-            <button class="palette-swatch" type="button" data-theme-choice="teal" style="background:#00decb" aria-label="Teal theme" aria-pressed="false"></button>
+          <div id="palette-menu" class="palette-menu is-hidden">
+            <button class="palette-option" type="button" data-accent="purple" aria-pressed="true">Purple</button>
+            <button class="palette-option" type="button" data-accent="teal" aria-pressed="false">Teal</button>
           </div>
         </div>
         <button
@@ -120,59 +137,120 @@ const isActive = (href: string) =>
         const themeBtn = document.getElementById('theme-toggle');
         const paletteToggle = document.getElementById('palette-toggle');
         const menu = document.getElementById('palette-menu');
+        const langToggle = document.getElementById('lang-toggle');
+        const langMenu = document.getElementById('lang-menu');
         let transitionTimer;
 
-        const syncControls = () => {
-          const current = root.dataset.theme === 'teal' ? 'teal' : 'purple';
-          if (themeBtn) {
-            themeBtn.setAttribute(
-              'aria-label',
-              current === 'teal' ? 'Switch to purple theme' : 'Switch to teal theme',
-            );
-            themeBtn.setAttribute(
-              'title',
-              current === 'teal' ? 'Switch to purple theme' : 'Switch to teal theme',
-            );
-          }
-          menu?.querySelectorAll('.palette-swatch').forEach((swatch) => {
-            swatch.setAttribute('aria-pressed', String(swatch.dataset.themeChoice === current));
-          });
-        };
-
-        const setTheme = (theme) => {
+        const flashTransition = () => {
           root.classList.add('theme-transition');
           clearTimeout(transitionTimer);
           transitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 380);
-          if (theme === 'teal') root.dataset.theme = 'teal';
-          else delete root.dataset.theme;
-          try { localStorage.setItem('theme', theme); } catch {}
-          syncControls();
         };
 
-        syncControls();
+        const syncTheme = () => {
+          const isLight = root.dataset.theme === 'light';
+          const label = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+          themeBtn?.setAttribute('aria-label', label);
+          themeBtn?.setAttribute('title', label);
+        };
+
+        const syncAccent = () => {
+          const current = root.dataset.accent === 'teal' ? 'teal' : 'purple';
+          menu?.querySelectorAll('.palette-option').forEach((option) => {
+            option.setAttribute('aria-pressed', String(option.dataset.accent === current));
+          });
+        };
+
+        const syncLang = () => {
+          const current = root.lang || 'en';
+          langMenu?.querySelectorAll('.lang-option').forEach((option) => {
+            option.setAttribute('aria-pressed', String(option.dataset.lang === current));
+          });
+        };
+
+        const fileForLang = (lang) => (lang === 'zh-CN' ? 'zh' : lang === 'ja' ? 'ja' : 'en');
+
+        const dataNode = document.getElementById('i18n-data');
+        let dictionaries = {};
+        try {
+          dictionaries = JSON.parse(dataNode?.textContent || '{}');
+        } catch {}
+
+        const applyTranslations = (lang) => {
+          const dict = dictionaries[fileForLang(lang)] || dictionaries.en || {};
+          document.querySelectorAll('[data-i18n]').forEach((node) => {
+            const text = dict[node.dataset.i18n];
+            if (text) node.textContent = text;
+          });
+        };
+
+        syncTheme();
+        syncAccent();
+        syncLang();
+        applyTranslations(root.lang || 'en');
+
         themeBtn?.addEventListener('click', () => {
-          setTheme(root.dataset.theme === 'teal' ? 'purple' : 'teal');
+          flashTransition();
+          const toLight = root.dataset.theme !== 'light';
+          if (toLight) root.dataset.theme = 'light';
+          else delete root.dataset.theme;
+          try { localStorage.setItem('theme', toLight ? 'light' : 'dark'); } catch {}
+          syncTheme();
         });
 
         if (paletteToggle && menu) {
           paletteToggle.addEventListener('click', (event) => {
             event.stopPropagation();
-            const open = menu.hidden;
-            menu.hidden = !open;
+            const open = menu.classList.contains('is-hidden');
+            menu.classList.toggle('is-hidden', !open);
             paletteToggle.setAttribute('aria-expanded', String(open));
+            langMenu?.classList.add('is-hidden');
+            langToggle?.setAttribute('aria-expanded', 'false');
           });
           menu.addEventListener('click', (event) => {
-            const swatch = event.target.closest('.palette-swatch');
-            if (!swatch) return;
-            setTheme(swatch.dataset.themeChoice);
-            menu.hidden = true;
-            paletteToggle.setAttribute('aria-expanded', 'false');
+            const option = event.target.closest('.palette-option');
+            if (!option) return;
+            flashTransition();
+            const accent = option.dataset.accent;
+            if (accent === 'teal') root.dataset.accent = 'teal';
+            else delete root.dataset.accent;
+            try {
+              if (accent === 'teal') localStorage.setItem('accent', 'teal');
+              else localStorage.removeItem('accent');
+            } catch {}
+            syncAccent();
           });
           document.addEventListener('click', (event) => {
-            if (menu.hidden) return;
+            if (menu.classList.contains('is-hidden')) return;
             if (!menu.contains(event.target) && event.target !== paletteToggle) {
-              menu.hidden = true;
+              menu.classList.add('is-hidden');
               paletteToggle.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
+
+        if (langToggle && langMenu) {
+          langToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const open = langMenu.classList.contains('is-hidden');
+            langMenu.classList.toggle('is-hidden', !open);
+            langToggle.setAttribute('aria-expanded', String(open));
+            menu?.classList.add('is-hidden');
+            paletteToggle?.setAttribute('aria-expanded', 'false');
+          });
+          langMenu.addEventListener('click', (event) => {
+            const option = event.target.closest('.lang-option');
+            if (!option) return;
+            root.lang = option.dataset.lang;
+            try { localStorage.setItem('lang', root.lang); } catch {}
+            syncLang();
+            applyTranslations(root.lang);
+          });
+          document.addEventListener('click', (event) => {
+            if (langMenu.classList.contains('is-hidden')) return;
+            if (!langMenu.contains(event.target) && event.target !== langToggle) {
+              langMenu.classList.add('is-hidden');
+              langToggle.setAttribute('aria-expanded', 'false');
             }
           });
         }
@@ -187,26 +265,6 @@ const isActive = (href: string) =>
     --secondary: #9384c7;
     --tertiary: #b39ddb;
 
-    --background: #1e1e1e;
-    --surface: #242424;
-    --outline: #3d3d3d;
-    --surface-container-low: #1e1e1e;
-    --surface-container: #242424;
-    --surface-container-high: #2e2e2e;
-
-    --on-primary: #ffffff;
-    --on-background: #e8e8e8;
-    --on-surface: #e8e8e8;
-    --text-primary: #e8e8e8;
-    --text-secondary: #c4c4c4;
-    --text-disabled: #8a8a8a;
-  }
-
-  :root[data-theme='teal'] {
-    --primary: #00decb;
-    --secondary: #5ee8dd;
-    --tertiary: #9bf3eb;
-
     --background: #161616;
     --surface: #1b1b1b;
     --outline: #3a3a3a;
@@ -214,12 +272,45 @@ const isActive = (href: string) =>
     --surface-container: #1b1b1b;
     --surface-container-high: #242424;
 
-    --on-primary: #00231f;
+    --on-primary: #ffffff;
     --on-background: #e8e8e8;
     --on-surface: #e8e8e8;
     --text-primary: #e8e8e8;
     --text-secondary: #c4c4c4;
     --text-disabled: #8a8a8a;
+    --avatar-shadow: 0 0 0 transparent;
+  }
+
+  :root[data-theme='light'] {
+    --background: #f7f6f8;
+    --surface: #ffffff;
+    --outline: #c7c0cc;
+    --surface-container-low: #ffffff;
+    --surface-container: #f2eff5;
+    --surface-container-high: #e6e1ea;
+
+    --on-primary: #ffffff;
+    --on-background: #1e1b20;
+    --on-surface: #1e1b20;
+    --text-primary: #1e1b20;
+    --text-secondary: #49454f;
+    --text-disabled: #79747e;
+    --avatar-shadow: 0 8px 16px rgba(24, 24, 24, 0.35);
+  }
+
+  :root[data-accent='teal'] {
+    --primary: #00decb;
+    --secondary: #5ee8dd;
+    --tertiary: #9bf3eb;
+    --on-primary: #00231f;
+    --avatar-shadow: 0 0 0 transparent;
+  }
+  :root[data-theme='light'][data-accent='teal'] {
+    --primary: #009688;
+    --secondary: #4db6ac;
+    --tertiary: #80cbc4;
+    --on-primary: #ffffff;
+    --avatar-shadow: 0 8px 16px rgba(24, 24, 24, 0.35);
   }
 
   /* 主题切换过渡：只在切换的瞬间启用，避免影响日常 hover 动画 */
@@ -274,10 +365,6 @@ const isActive = (href: string) =>
   .nav-link.active {
     color: var(--text-primary);
   }
-  .home-icon {
-    width: 17px;
-    height: 17px;
-  }
   .nav-right {
     display: flex;
     align-items: center;
@@ -321,48 +408,80 @@ const isActive = (href: string) =>
   .icon-moon {
     display: none;
   }
-  :root[data-theme='teal'] .icon-sun {
+  :root[data-theme='light'] .icon-sun {
     display: none;
   }
-  :root[data-theme='teal'] .icon-moon {
+  :root[data-theme='light'] .icon-moon {
     display: block;
   }
   .theme-toggle:hover {
     transform: rotate(20deg);
   }
-  .palette-wrap {
+  .palette-wrap,
+  .lang-wrap {
     position: relative;
     display: inline-grid;
     place-items: center;
   }
-  .palette-menu {
+  .palette-menu,
+  .lang-menu {
     position: absolute;
     top: calc(100% + 0.7rem);
     right: 0;
     z-index: 1000;
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.6rem;
-    border: 1px solid var(--surface-container-high);
-    border-radius: 999px;
-    background: var(--surface-container-low);
-  }
-  .palette-menu[hidden] {
-    display: none;
-  }
-  .palette-swatch {
-    width: 18px;
-    height: 18px;
+    flex-direction: column;
+    min-width: 150px;
     padding: 0;
-    border: 2px solid transparent;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    border: 1px solid var(--surface-container-high);
+    border-radius: 4px;
+    background: var(--surface-container-low);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transition: clip-path 0.22s ease, opacity 0.18s ease, visibility 0s;
   }
-  .palette-swatch[aria-pressed='true'] {
-    border-color: var(--text-primary);
-    transform: scale(1.15);
+  .palette-menu.is-hidden,
+  .lang-menu.is-hidden {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: clip-path 0.22s ease, opacity 0.18s ease, visibility 0s linear 0.22s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .palette-menu,
+    .lang-menu,
+    .palette-menu.is-hidden,
+    .lang-menu.is-hidden {
+      transition: none;
+    }
+  }
+  .palette-option,
+  .lang-option {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.85rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .palette-option:hover,
+  .lang-option:hover {
+    background: var(--surface-container-high);
+    color: var(--text-primary);
+  }
+  .palette-option[aria-pressed='true'],
+  .palette-option[aria-pressed='true']:hover,
+  .lang-option[aria-pressed='true'],
+  .lang-option[aria-pressed='true']:hover {
+    background: var(--primary);
+    color: var(--on-primary);
   }
   @media (max-width: 700px) {
     .site-nav {

@@ -30,10 +30,10 @@ const socials: { name: string; href: string; external?: boolean }[] = [
             <!-- 名字单独成段（块级 + translate="no" + notranslate），
                  避免翻译引擎在翻译整句时把行内名字节点丢掉 -->
             <div class="intro-lines">
-              <p style="font-size:12px;">Nice to meet you</p>
+              <p style="font-size:12px;" data-i18n="home.greeting">Nice to meet you</p>
               <p style="font-size:12px;" translate="no" class="notranslate">I am Sakuyuki</p>
             </div>
-            <p class="hint" style="font-size:12px;">The pfp と name can be confusing, but I am actually a man.</p>
+            <p class="hint" style="font-size:12px;" data-i18n="home.hint">The pfp と name can be confusing, but I am actually a man.</p>
           </div>
         </div>
         <ul class="socials reveal" style="--d: 0.25s">
@@ -66,19 +66,19 @@ const socials: { name: string; href: string; external?: boolean }[] = [
       <!-- ===== 资料右侧导航：标题 + 右侧箭头 ===== -->
       <nav class="home-nav" aria-label="Main">
         <a class="home-link reveal" href={`${base}/posts`} style="--d: 0.2s">
-          <span class="home-link-title">Posts</span>
+          <span class="home-link-title" data-i18n="nav.posts">Posts</span>
           <span class="home-link-arrow" aria-hidden="true">→</span>
         </a>
         <a class="home-link reveal" href={`${base}/archive`} style="--d: 0.26s">
-          <span class="home-link-title">Archive</span>
+          <span class="home-link-title" data-i18n="nav.archive">Archive</span>
           <span class="home-link-arrow" aria-hidden="true">→</span>
         </a>
         <a class="home-link reveal" href={`${base}/projects`} style="--d: 0.32s">
-          <span class="home-link-title">Projects</span>
+          <span class="home-link-title" data-i18n="nav.projects">Projects</span>
           <span class="home-link-arrow" aria-hidden="true">→</span>
         </a>
         <a class="home-link reveal" href={`${base}/about`} style="--d: 0.38s">
-          <span class="home-link-title">About</span>
+          <span class="home-link-title" data-i18n="nav.about">About</span>
           <span class="home-link-arrow" aria-hidden="true">→</span>
         </a>
       </nav>
@@ -132,9 +132,10 @@ const socials: { name: string; href: string; external?: boolean }[] = [
     width: fit-content;
     margin: 0 auto;
     text-decoration: none;
+    /* 遮罩会裁掉自身 filter，阴影放在外层容器上 */
+    filter: drop-shadow(var(--avatar-shadow));
   }
   .avatar {
-    position: relative; /* 作为点击图标的定位基准 */
     width: 120px;
     height: 120px;
     margin: 0 auto;

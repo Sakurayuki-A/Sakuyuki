@@ -4,15 +4,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 // ===== 数据区：想改内容只动这里 =====
 
 // 构建时拉取 GitHub 公开仓库（按最近更新，取 12 个）；新仓库需重新部署才出现
-let repos: any[] = [];
-try {
-  const res = await fetch(
-    'https://api.github.com/users/Sakurayuki-A/repos?sort=updated&direction=desc&per_page=12',
-    { headers: { 'User-Agent': 'sakuyuki-blog' } },
-  );
-  if (res.ok) repos = await res.json();
-} catch {
-  // 构建时网络失败则留空，页面右下角会弹通知提示
+// 开发模式下缓存到 globalThis，避免每次进入页面都等 GitHub API
+const repoCacheKey = '__sakuyukiRepoCache';
+let repos: any[] = (globalThis as any)[repoCacheKey] ?? [];
+if (!repos.length) {
+  try {
+    const res = await fetch(
+      'https://api.github.com/users/Sakurayuki-A/repos?sort=updated&direction=desc&per_page=12',
+      { headers: { 'User-Agent': 'sakuyuki-blog' } },
+    );
+    if (res.ok) {
+      repos = await res.json();
+      (globalThis as any)[repoCacheKey] = repos;
+    }
+  } catch {
+    // 构建时网络失败则留空，页面右下角会弹通知提示
+  }
 }
 
 // 简介按字数截断：超过 max 个字只显示前 max 个 + …
@@ -50,8 +57,8 @@ const langColors: Record<string, string> = {
     <div class="layout">
       <main>
         <header class="reveal">
-          <h1>Projects</h1>
-          <p>
+          <h1 data-i18n="projects.title">Projects</h1>
+          <p data-i18n="projects.desc">
             Things I build for fun — UI engineering, tools, and games. Pulled
             from my GitHub, most recently updated first.
           </p>
@@ -101,11 +108,11 @@ const langColors: Record<string, string> = {
   {
     repos.length === 0 ? (
       <div class="toast" role="status">
-        <p>Failed to load GitHub repositories — will retry on next deploy.</p>
+        <p data-i18n="projects.fail">Failed to load GitHub repositories — will retry on next deploy.</p>
       </div>
     ) : (
       <div class="toast success" role="status">
-        <p>GitHub repositories loaded successfully.</p>
+        <p data-i18n="projects.ok">GitHub repositories loaded successfully.</p>
       </div>
     )
   }
